@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senior QA Automation Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2026;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8e9eb;
+    --text2: #8b8d93;
+    --text3: #55585f;
+    --accent: #4ade80;
+    --accent-dim: rgba(74,222,128,0.12);
+    --accent-border: rgba(74,222,128,0.3);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251,191,36,0.1);
+    --red: #f87171;
+    --red-dim: rgba(248,113,113,0.1);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Layout */
+  .shell { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+  .screen { display: none; padding: 60px 0 80px; }
+  .screen.active { display: block; }
+
+  /* Intro */
+  .intro-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .intro-eyebrow::before {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .intro-title {
+    font-family: var(--serif);
+    font-size: clamp(36px, 6vw, 56px);
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .intro-title em { color: var(--accent); font-style: italic; }
+  .intro-sub {
+    font-size: 16px;
+    color: var(--text2);
+    max-width: 520px;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 40px; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    background: var(--surface);
+  }
+  .chip.green { border-color: var(--accent-border); color: var(--accent); background: var(--accent-dim); }
+  .chip.amber { border-color: rgba(251,191,36,0.3); color: var(--amber); background: var(--amber-dim); }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 40px; }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .info-card .label { font-size: 11px; color: var(--text3); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .info-card .value { font-size: 20px; font-weight: 500; color: var(--text); }
+  .info-card .sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* Candidate form */
+  .field-group { margin-bottom: 24px; }
+  .field-group label { display: block; font-size: 12px; color: var(--text2); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .field-group input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field-group input:focus { border-color: var(--accent); }
+  .field-group input::placeholder { color: var(--text3); }
+
+  /* Progress */
+  .progress-track {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--surface2);
+    z-index: 100;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .q-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+  .q-nav-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+  }
+  .section-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.08em;
+  }
+  .tag-green { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+  .tag-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(251,191,36,0.3); }
+  .tag-blue { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(96,165,250,0.3); }
+  .tag-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+
+  /* Question */
+  .q-number {
+    font-family: var(--serif);
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .q-hint {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 28px;
+    font-style: italic;
+    border-left: 2px solid var(--border2);
+    padding-left: 12px;
+  }
+
+  /* MCQ */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+  .opt:hover { border-color: var(--border2); color: var(--text); }
+  .opt.selected { border-color: var(--accent); background: var(--accent-dim); color: var(--text); }
+  .opt .radio {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s;
+  }
+  .opt.selected .radio { border-color: var(--accent); background: var(--accent); }
+  .opt.selected .radio::after { content: ''; width: 7px; height: 7px; background: var(--bg); border-radius: 50%; }
+
+  /* Textarea */
+  textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+    min-height: 160px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 28px;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--text3); }
+
+  /* Code editor */
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .d-red { background: #ff5f57; }
+  .d-yellow { background: #febc2e; }
+  .d-green { background: #28c840; }
+  .code-editor {
+    width: 100%;
+    background: #0a0b0d;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    padding: 16px;
+    color: #a8e6b8;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    resize: vertical;
+    min-height: 260px;
+    outline: none;
+    tab-size: 4;
+    margin-bottom: 28px;
+    transition: border-color 0.2s;
+  }
+  .code-editor:focus { border-color: var(--accent); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 24px;
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0b0d;
+  }
+  .btn-primary:hover { background: #6ee79a; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover { background: var(--surface); color: var(--text); }
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  .btn-row-right { display: flex; gap: 10px; margin-left: auto; }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* Eval screen */
+  .eval-center { text-align: center; padding: 80px 0; }
+  .pulse-ring {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    margin: 0 auto 24px;
+    animation: pulse-ring 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.9); opacity: 0.8; }
+    50% { transform: scale(1.1); opacity: 0.3; }
+    100% { transform: scale(0.9); opacity: 0.8; }
+  }
+  .eval-title { font-family: var(--serif); font-size: 28px; color: var(--text); margin-bottom: 8px; }
+  .eval-sub { font-size: 14px; color: var(--text2); font-family: var(--mono); }
+
+  /* Results */
+  .result-header { margin-bottom: 40px; }
+  .result-score-wrap { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+  .result-score-num { font-family: var(--serif); font-size: 72px; line-height: 1; color: var(--text); }
+  .result-score-num.high { color: var(--accent); }
+  .result-score-num.mid { color: var(--amber); }
+  .result-score-num.low { color: var(--red); }
+  .result-score-denom { font-family: var(--mono); font-size: 20px; color: var(--text3); padding-bottom: 10px; }
+  .verdict-text { font-size: 18px; font-weight: 300; color: var(--text); margin-bottom: 8px; }
+  .verdict-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .badge-hire { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+  .badge-conditional { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(251,191,36,0.3); }
+  .badge-no { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .result-card.full { grid-column: 1 / -1; }
+  .rc-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text3); margin-bottom: 12px; }
+  .section-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-row:last-child { border-bottom: none; }
+  .section-name { font-size: 13px; color: var(--text); }
+  .section-score-bar { display: flex; align-items: center; gap: 10px; }
+  .bar-track { width: 80px; height: 3px; background: var(--surface2); border-radius: 2px; }
+  .bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+  .bar-green { background: var(--accent); }
+  .bar-amber { background: var(--amber); }
+  .bar-red { background: var(--red); }
+  .section-score-val { font-family: var(--mono); font-size: 12px; color: var(--text2); min-width: 32px; text-align: right; }
+  .section-feedback { font-size: 12px; color: var(--text2); margin-top: 8px; line-height: 1.5; padding: 0 0 6px 0; border-bottom: 1px solid var(--border); }
+  .section-feedback:last-child { border-bottom: none; margin-bottom: 0; }
+  .section-feedback strong { color: var(--text); display: block; font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+
+  .tag-list { display: flex; flex-direction: column; gap: 6px; }
+  .tag-item { font-size: 13px; color: var(--text2); padding: 8px 12px; background: var(--surface2); border-radius: 6px; line-height: 1.4; }
+  .tag-item::before { margin-right: 8px; }
+  .tag-item.str::before { content: '+'; color: var(--accent); }
+  .tag-item.gap::before { content: '△'; color: var(--amber); }
+  .tag-item.fq::before { content: '?'; color: var(--blue); font-family: var(--mono); font-size: 11px; }
+
+  .export-section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .export-section p { font-size: 13px; color: var(--text2); flex: 1; min-width: 200px; }
+
+  .error-box {
+    background: var(--red-dim);
+    border: 1px solid rgba(248,113,113,0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--red);
+    margin-top: 16px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .result-grid { grid-template-columns: 1fr; }
+    .result-card.full { grid-column: auto; }
+    .q-text { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+
+<!-- SCREEN: INTRO -->
+<div class="screen active" id="s-intro">
+  <div class="shell">
+    <div class="intro-eyebrow">Senior QA Engineer</div>
+    <h1 class="intro-title">Automation &<br><em>Quality Leadership</em><br>Assessment</h1>
+    <p class="intro-sub">A technical evaluation for engineers with 6–8 years of experience in QA automation, test architecture, and quality strategy.</p>
+    <div class="chips">
+      <span class="chip green">10 questions</span>
+      <span class="chip">~25 min</span>
+      <span class="chip amber">AI evaluated</span>
+      <span class="chip">Python coding challenge</span>
+    </div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="label">Sections</div>
+        <div class="value">4</div>
+        <div class="sub">Test design · Playwright · Python coding · Leadership</div>
+      </div>
+      <div class="info-card">
+        <div class="label">Format</div>
+        <div class="value">Mixed</div>
+        <div class="sub">MCQ + open-ended + live coding</div>
+      </div>
+      <div class="info-card">
+        <div class="label">Scoring</div>
+        <div class="value">Auto</div>
+        <div class="sub">Claude evaluates all answers end-to-end</div>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Your name</label>
+      <input type="text" id="cand-name" placeholder="e.g. Anubhav Sharma" />
+    </div>
+    <div class="field-group">
+      <label>Email address</label>
+      <input type="email" id="cand-email" placeholder="e.g. anubhav@example.com" />
+    </div>
+    <div class="field-group">
+      <label>Years of experience</label>
+      <input type="text" id="cand-exp" placeholder="e.g. 7" />
+    </div>
+    <div id="intro-err" class="error-box" style="display:none;"></div>
+    <button class="btn btn-primary" onclick="beginAssessment()">Begin assessment &rarr;</button>
+  </div>
+</div>
+
+<!-- SCREEN: QUESTION -->
+<div class="screen" id="s-question">
+  <div class="shell">
+    <div class="q-nav">
+      <span class="q-nav-label" id="q-counter">Question 1 of 10</span>
+      <span class="section-tag" id="q-section-tag"></span>
+    </div>
+    <div id="q-body"></div>
+    <hr>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="btn-back" onclick="prevQ()" style="display:none">&#8592; Back</button>
+      <div class="btn-row-right">
+        <button class="btn btn-primary" id="btn-next" onclick="nextQ()">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: EVALUATING -->
+<div class="screen" id="s-eval">
+  <div class="shell">
+    <div class="eval-center">
+      <div class="pulse-ring"></div>
+      <div class="eval-title">Evaluating answers</div>
+      <div class="eval-sub" id="eval-msg">Sending to Claude for scoring...</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: RESULTS -->
+<div class="screen" id="s-result">
+  <div class="shell" id="result-body"></div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // Section 1: Test Design Fundamentals (senior level)
+  {
+    id: 1,
+    section: "Test Design & Architecture",
+    tag: "tag-green",
+    type: "mcq",
+    text: "You're designing the test strategy for a microservices-based e-commerce platform with 14 services. The team is complaining the test suite takes 40 minutes. What is the most architecturally sound approach?",
+    hint: "Think about the testing pyramid, ownership, and pipeline design — not just speed.",
+    options: [
+      "Remove all integration tests and only run unit tests to speed things up",
+      "Shard all tests across 20 parallel workers",
+      "Introduce contract testing (Pact) at service boundaries, restrict E2E to critical user journeys only, and shard the remainder across parallel workers in CI",
+      "Rewrite all tests in a faster language"
+    ],
+    correct: 2
+  },
+  {
+    id: 2,
+    section: "Test Design & Architecture",
+    tag: "tag-green",
+    type: "open",
+    text: "A new payment feature is being released in 4 days. You have time to write 15 automated test cases. Describe your risk-based prioritization strategy: which scenarios do you pick, what framework do you use to decide, and what do you deliberately leave out?",
+    hint: "Cover likelihood × impact analysis, coverage of failure modes, and what you'd defer to exploratory or manual testing."
+  },
+
+  // Section 2: Playwright & Framework Design
+  {
+    id: 3,
+    section: "Playwright & Framework Design",
+    tag: "tag-blue",
+    type: "mcq",
+    text: "You're building a shared Playwright test framework to be used by 5 different squads. A developer asks why you use Page Object Models when Playwright already has built-in auto-waiting. What is the most accurate answer?",
+    hint: "Think about maintainability, abstraction, and team-scale concerns.",
+    options: [
+      "POMs are not needed with Playwright; fixtures and composable helpers are sufficient",
+      "POMs abstract UI selectors and interaction logic from test intent, enabling locator changes to be made in one place across hundreds of tests — auto-waiting is orthogonal to this concern",
+      "POMs make tests run faster because selectors are cached",
+      "POMs are a legacy pattern inherited from Selenium and should be replaced entirely with data-testid selectors"
+    ],
+    correct: 1
+  },
+  {
+    id: 4,
+    section: "Playwright & Framework Design",
+    tag: "tag-blue",
+    type: "open",
+    text: "Design the folder and file structure for an enterprise-grade Playwright TypeScript test framework shared across 5 product squads. List the key directories, explain what goes in each, and describe how you'd handle shared fixtures, environment configs, and test data management.",
+    hint: "Show architectural thinking: separation of concerns, reusability, CI integration, and how teams avoid stepping on each other."
+  },
+
+  // Section 3: Python Coding Challenge
+  {
+    id: 5,
+    section: "Python Coding Challenge",
+    tag: "tag-amber",
+    type: "code",
+    text: "Write a Python class `APITestClient` that wraps the `requests` library for API testing. It should support: (1) configurable base URL and auth headers, (2) a `get()` and `post()` method with automatic retry on 5xx errors (max 3 retries, exponential backoff), (3) response schema validation against a provided dict schema, and (4) a built-in assertion method `assert_status()` that raises a descriptive error on mismatch.",
+    hint: "Focus on clean OOP design, error handling, and testability. You don't need to import external libraries beyond requests and time.",
+    starter: `import requests
+import time
+
+class APITestClient:
+    """
+    A reusable API test client with retry logic, schema validation,
+    and built-in assertions.
+    """
+    
+    def __init__(self, base_url: str, headers: dict = None):
+        # TODO: initialise base_url, headers, session
+        pass
+    
+    def get(self, endpoint: str, params: dict = None):
+        # TODO: GET with retry on 5xx
+        pass
+    
+    def post(self, endpoint: str, payload: dict = None):
+        # TODO: POST with retry on 5xx
+        pass
+    
+    def _request_with_retry(self, method: str, url: str, **kwargs):
+        # TODO: retry logic with exponential backoff
+        pass
+    
+    def validate_schema(self, response_json: dict, schema: dict) -> bool:
+        # TODO: check all keys in schema exist in response with correct types
+        pass
+    
+    def assert_status(self, response, expected_status: int):
+        # TODO: raise descriptive AssertionError on mismatch
+        pass
+
+
+# Example usage (do not modify):
+# client = APITestClient("https://api.example.com", headers={"Authorization": "Bearer token"})
+# resp = client.get("/users/1")
+# client.assert_status(resp, 200)
+# client.validate_schema(resp.json(), {"id": int, "name": str, "email": str})
+`
+  },
+  {
+    id: 6,
+    section: "Python Coding Challenge",
+    tag: "tag-amber",
+    type: "code",
+    text: "Write a Python function `parse_test_report(xml_string)` that parses a JUnit XML report string and returns a summary dict with: total tests, passed, failed, skipped, total duration (seconds), and a list of failed test names with their error messages.",
+    hint: "Use only the Python standard library (xml.etree.ElementTree). Handle edge cases: missing attributes, empty suites, malformed XML.",
+    starter: `import xml.etree.ElementTree as ET
+from typing import Dict, Any, List
+
+def parse_test_report(xml_string: str) -> Dict[str, Any]:
+    """
+    Parse a JUnit XML report and return a structured summary.
+    
+    Expected output format:
+    {
+        "total": int,
+        "passed": int,
+        "failed": int,
+        "skipped": int,
+        "duration_seconds": float,
+        "failures": [
+            {"name": str, "classname": str, "message": str}
+        ]
+    }
+    """
+    # TODO: implement
+    pass
+
+
+# Test with this sample (do not modify):
+SAMPLE_XML = """
+<testsuites time="12.3">
+  <testsuite name="LoginTests" tests="3" failures="1" skipped="0" time="5.1">
+    <testcase name="test_valid_login" classname="LoginTests" time="1.2"/>
+    <testcase name="test_invalid_password" classname="LoginTests" time="2.0">
+      <failure message="AssertionError: Expected 401, got 200">Full traceback here</failure>
+    </testcase>
+    <testcase name="test_locked_account" classname="LoginTests" time="1.9"/>
+  </testsuite>
+  <testsuite name="CheckoutTests" tests="2" failures="0" skipped="1" time="7.2">
+    <testcase name="test_add_to_cart" classname="CheckoutTests" time="3.1"/>
+    <testcase name="test_guest_checkout" classname="CheckoutTests" time="0.0">
+      <skipped/>
+    </testcase>
+  </testsuite>
+</testsuites>
+"""
+`
+  },
+
+  // Section 4: CI/CD & Quality Strategy
+  {
+    id: 7,
+    section: "CI/CD & Quality Strategy",
+    tag: "tag-red",
+    type: "mcq",
+    text: "Your team's main branch deploys to production 8 times per day. Tests run on every PR and take 18 minutes. A developer says 'just skip tests on hotfixes'. What is the correct response from a senior QA engineer?",
+    hint: "Think about risk-gating, fast feedback, and policy vs. culture.",
+    options: [
+      "Agree — hotfixes are urgent and manual testing is sufficient",
+      "Disagree — all code must run the full suite regardless of urgency",
+      "Propose a tiered approach: a critical smoke suite (< 3 min) runs on hotfixes, full suite runs asynchronously and gates the next scheduled deploy",
+      "Escalate to the engineering manager to make a policy decision"
+    ],
+    correct: 2
+  },
+  {
+    id: 8,
+    section: "CI/CD & Quality Strategy",
+    tag: "tag-red",
+    type: "open",
+    text: "You've just joined a team where the test suite is 60% flaky — tests pass on re-run. The team has lost confidence in automation and runs it manually before releases. Describe your 90-day plan to fix this, including metrics you'd track, technical interventions, and how you'd rebuild team trust in the suite.",
+    hint: "Cover both the technical (flakiness root causes, quarantine strategies) and the human/process side."
+  },
+
+  // Section 5: Leadership & Architecture
+  {
+    id: 9,
+    section: "Leadership & Quality Architecture",
+    tag: "tag-green",
+    type: "mcq",
+    text: "A product manager asks you to 'achieve 100% test coverage' for the new sprint. As a senior QA engineer, what do you say?",
+    hint: "Think about what coverage actually measures, and what a senior engineer brings beyond execution.",
+    options: [
+      "Agree and assign test cases to achieve line-by-line coverage",
+      "Explain that 100% line coverage is a misleading goal — coverage measures which lines were executed, not whether behavior was correctly validated. Propose instead a risk-weighted coverage model tied to business-critical flows.",
+      "Disagree and do nothing, as coverage is a developer metric",
+      "Ask a junior engineer to write tests until coverage tools report 100%"
+    ],
+    correct: 1
+  },
+  {
+    id: 10,
+    section: "Leadership & Quality Architecture",
+    tag: "tag-green",
+    type: "open",
+    text: "You're asked to build a QA function from scratch for a 30-person product engineering team moving from manual-only testing to full automation. Describe your first 6 months: tooling choices, framework decisions, how you'd upskill developers, metrics to track quality health, and how you'd measure ROI on the automation investment.",
+    hint: "This is a leadership question. Show your thinking on strategy, change management, and how you'd build systems that outlast your tenure."
+  }
+];
+
+const SECTION_TAGS = {
+  "Test Design & Architecture": "tag-green",
+  "Playwright & Framework Design": "tag-blue",
+  "Python Coding Challenge": "tag-amber",
+  "CI/CD & Quality Strategy": "tag-red",
+  "Leadership & Quality Architecture": "tag-green"
+};
+
+let current = 0;
+let answers = {};
+let candidate = {};
+
+function beginAssessment() {
+  const name = document.getElementById('cand-name').value.trim();
+  const email = document.getElementById('cand-email').value.trim();
+  const exp = document.getElementById('cand-exp').value.trim();
+  const err = document.getElementById('intro-err');
+  if (!name || !email) {
+    err.textContent = 'Please enter your name and email before starting.';
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  candidate = { name, email, exp };
+  switchScreen('s-question');
+  renderQ();
+}
+
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function renderQ() {
+  const q = QUESTIONS[current];
+  const pct = ((current) / QUESTIONS.length * 100).toFixed(0);
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('q-counter').textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
+
+  const tagEl = document.getElementById('q-section-tag');
+  tagEl.textContent = q.section;
+  tagEl.className = 'section-tag ' + (SECTION_TAGS[q.section] || 'tag-green');
+
+  document.getElementById('btn-back').style.display = current === 0 ? 'none' : 'inline-flex';
+  document.getElementById('btn-next').textContent = current === QUESTIONS.length - 1 ? 'Submit assessment →' : 'Next →';
+
+  let html = `<div class="q-number">Q${q.id}</div>
+    <div class="q-text">${q.text}</div>
+    <div class="q-hint">${q.hint}</div>`;
+
+  if (q.type === 'mcq') {
+    html += `<div class="options">`;
+    q.options.forEach((opt, i) => {
+      const sel = answers[q.id] === i ? 'selected' : '';
+      html += `<div class="opt ${sel}" onclick="selectOpt(${i})"><div class="radio"></div><span>${opt}</span></div>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'open') {
+    const val = answers[q.id] || '';
+    html += `<textarea id="open-ta" placeholder="Write your answer here..." oninput="answers[${q.id}]=this.value">${val}</textarea>`;
+  } else if (q.type === 'code') {
+    const val = answers[q.id] || q.starter;
+    html += `<div class="code-header">
+      <div class="code-dots"><div class="code-dot d-red"></div><div class="code-dot d-yellow"></div><div class="code-dot d-green"></div></div>
+      <span>Python · Write your solution below</span>
+    </div>
+    <textarea class="code-editor" id="code-ta" spellcheck="false" oninput="answers[${q.id}]=this.value" onkeydown="handleTab(event)">${val}</textarea>`;
+  }
+
+  document.getElementById('q-body').innerHTML = html;
+}
+
+function handleTab(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const ta = e.target;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    ta.value = ta.value.substring(0, start) + '    ' + ta.value.substring(end);
+    ta.selectionStart = ta.selectionEnd = start + 4;
+    const q = QUESTIONS[current];
+    answers[q.id] = ta.value;
+  }
+}
+
+function selectOpt(i) {
+  answers[QUESTIONS[current].id] = i;
+  renderQ();
+}
+
+function saveCurrentAnswer() {
+  const q = QUESTIONS[current];
+  if (q.type === 'open') {
+    const ta = document.getElementById('open-ta');
+    if (ta) answers[q.id] = ta.value;
+  } else if (q.type === 'code') {
+    const ta = document.getElementById('code-ta');
+    if (ta) answers[q.id] = ta.value;
+  }
+}
+
+function nextQ() {
+  saveCurrentAnswer();
+  if (current === QUESTIONS.length - 1) {
+    submitAll();
+  } else {
+    current++;
+    renderQ();
+  }
+}
+
+function prevQ() {
+  saveCurrentAnswer();
+  if (current > 0) { current--; renderQ(); }
+}
+
+async function submitAll() {
+  switchScreen('s-eval');
+  const msgs = [
+    'Sending to Claude for scoring...',
+    'Analysing technical depth...',
+    'Evaluating code quality...',
+    'Scoring leadership thinking...',
+    'Generating section feedback...'
+  ];
+  let mi = 0;
+  const ticker = setInterval(() => {
+    mi = (mi + 1) % msgs.length;
+    document.getElementById('eval-msg').textContent = msgs[mi];
+  }, 2000);
+
+  const lines = QUESTIONS.map(q => {
+    let ans = '';
+    if (q.type === 'mcq') {
+      const idx = answers[q.id];
+      if (idx === undefined) { ans = 'Not answered'; }
+      else { ans = `Selected: "${q.options[idx]}" — ${idx === q.correct ? 'CORRECT' : 'INCORRECT (correct: "' + q.options[q.correct] + '")'}`; }
+    } else {
+      ans = (answers[q.id] || '').trim() || 'Not answered';
+      if (q.type === 'code') ans = 'Python code:\n' + ans;
+    }
+    return `Q${q.id} [${q.section}]\n${q.text}\nAnswer: ${ans}`;
+  }).join('\n\n---\n\n');
+
+  const prompt = `You are a principal QA engineer and engineering leader conducting a technical assessment for a senior QA Automation Engineer role (target: 6-8 years experience). The candidate is: ${candidate.name}, ${candidate.exp} years experience.
+
+Evaluate these answers critically and precisely:
+
+${lines}
+
+Return ONLY a JSON object (no markdown fences, no preamble) with this exact structure:
+{
+  "overall_score": <integer 0-100>,
+  "verdict": "<one crisp sentence: Recommend / Conditionally recommend / Do not recommend — with specific reason>",
+  "verdict_type": "<'hire' | 'conditional' | 'no'>",
+  "seniority_match": "<'strong match' | 'partial match' | 'below level'>",
+  "sections": [
+    {
+      "name": "Test Design & Architecture",
+      "score": <0-100>,
+      "feedback": "<2-3 specific sentences assessing their answer quality>"
+    },
+    {
+      "name": "Playwright & Framework Design",
+      "score": <0-100>,
+      "feedback": "<2-3 specific sentences>"
+    },
+    {
+      "name": "Python Coding",
+      "score": <0-100>,
+      "feedback": "<2-3 specific sentences on code quality, correctness, error handling>"
+    },
+    {
+      "name": "CI/CD & Quality Strategy",
+      "score": <0-100>,
+      "feedback": "<2-3 specific sentences>"
+    },
+    {
+      "name": "Leadership & Architecture",
+      "score": <0-100>,
+      "feedback": "<2-3 specific sentences>"
+    }
+  ],
+  "strengths": ["<specific strength with evidence from their answers>", "<strength 2>", "<strength 3>"],
+  "gaps": ["<specific gap with evidence>", "<gap 2>"],
+  "follow_up_questions": ["<targeted technical follow-up based on their actual answers>", "<follow-up 2>", "<follow-up 3>"]
+}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    clearInterval(ticker);
+    const raw = data.content.map(i => i.text || '').join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+    showResult(result);
+  } catch(e) {
+    clearInterval(ticker);
+    document.getElementById('eval-msg').innerHTML = `<span style="color:var(--red)">Evaluation failed: ${e.message}</span>`;
+  }
+}
+
+function barClass(s) { return s >= 75 ? 'bar-green' : s >= 50 ? 'bar-amber' : 'bar-red'; }
+function scoreClass(s) { return s >= 75 ? 'high' : s >= 50 ? 'mid' : 'low'; }
+function badgeClass(v) { return v === 'hire' ? 'badge-hire' : v === 'conditional' ? 'badge-conditional' : 'badge-no'; }
+function badgeLabel(v) { return v === 'hire' ? 'Recommended' : v === 'conditional' ? 'Conditional' : 'Not recommended'; }
+
+function showResult(r) {
+  switchScreen('s-result');
+  document.getElementById('prog').style.width = '100%';
+
+  const sections = r.sections.map(s => `
+    <div class="section-row">
+      <span class="section-name">${s.name}</span>
+      <div class="section-score-bar">
+        <div class="bar-track"><div class="bar-fill ${barClass(s.score)}" style="width:${s.score}%"></div></div>
+        <span class="section-score-val">${s.score}</span>
+      </div>
+    </div>
+    <div class="section-feedback"><strong>${s.name}</strong>${s.feedback}</div>
+  `).join('');
+
+  const strengths = r.strengths.map(s => `<div class="tag-item str">${s}</div>`).join('');
+  const gaps = r.gaps.map(g => `<div class="tag-item gap">${g}</div>`).join('');
+  const fqs = r.follow_up_questions.map(q => `<div class="tag-item fq">${q}</div>`).join('');
+
+  const timestamp = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  document.getElementById('result-body').innerHTML = `
+    <div class="result-header">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:16px;letter-spacing:0.1em;text-transform:uppercase;">
+        Assessment results &middot; ${candidate.name} &middot; ${timestamp}
+      </div>
+      <div class="result-score-wrap">
+        <div class="result-score-num ${scoreClass(r.overall_score)}">${r.overall_score}</div>
+        <div class="result-score-denom">/100</div>
+      </div>
+      <div class="verdict-text">${r.verdict}</div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+        <span class="verdict-badge ${badgeClass(r.verdict_type)}">${badgeLabel(r.verdict_type)}</span>
+        <span class="verdict-badge" style="background:var(--surface);border:1px solid var(--border2);color:var(--text2);">${r.seniority_match}</span>
+      </div>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-card full">
+        <div class="rc-label">Section breakdown</div>
+        ${sections}
+      </div>
+
+      <div class="result-card">
+        <div class="rc-label">Strengths identified</div>
+        <div class="tag-list">${strengths}</div>
+      </div>
+
+      <div class="result-card">
+        <div class="rc-label">Gaps to probe</div>
+        <div class="tag-list">${gaps}</div>
+      </div>
+
+      <div class="result-card full">
+        <div class="rc-label">Suggested interview follow-ups</div>
+        <div class="tag-list">${fqs}</div>
+      </div>
+    </div>
+
+    <div class="export-section">
+      <p>Assessment complete. Copy the summary below to share with your hiring panel.</p>
+      <button class="btn btn-ghost" onclick="copyJSON()" id="copy-btn">Copy JSON report</button>
+    </div>
+    <div id="json-out" style="display:none;"></div>
+  `;
+
+  window._resultJSON = r;
+  window._candidateInfo = candidate;
+}
+
+function copyJSON() {
+  const out = {
+    candidate: window._candidateInfo,
+    date: new Date().toISOString(),
+    result: window._resultJSON
+  };
+  const text = JSON.stringify(out, null, 2);
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy JSON report', 2000);
+  });
+}
+</script>
+</body>
+</html>
